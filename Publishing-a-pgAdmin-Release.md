@@ -4,9 +4,8 @@ The packaging and publishing run on GitHub Actions, so anyone with write access
 to the repository can build and publish a release; there is no longer any
 requirement to be on a particular network.
 
-Three parts are **not** yet on Actions and still run from Jenkins: the container
-images, the Helm chart, and the upload to PyPI. Those steps are called out below
-where they occur.
+Everything is on Actions, including the container images, the Helm chart and
+the upload to PyPI.
 
 ## Preparing for the release
 
@@ -59,15 +58,16 @@ do, and fails if that does not work:
 cause and build a new candidate with a new suffix; candidates are not repaired
 in place.
 
-### Containers and the Helm chart (Jenkins)
+### The container
 
-Still on Jenkins. Run the container and Helm QA jobs for the same build, and
-verify the image at `dpage/pgadmin4:<location>` on
-[Docker Hub](https://hub.docker.com/r/dpage/pgadmin4/tags/).
+The candidate workflow builds the container for both architectures and pushes it
+as `dpage/pgadmin4:<location>` and `ghcr.io/pgadmin-org/pgadmin4:<location>`.
+Test that image as part of verifying the candidate: promotion re-tags this exact
+manifest rather than rebuilding, so what ships is what was tested.
 
-The wheel is built and published to the candidate by the Actions workflow, and
-the acceptance test installs it, but the upload to PyPI is a separate Jenkins
-job run after promotion.
+The Helm chart is built as a check but not published until promotion, since its
+version comes from `pkg/helm/Chart.yaml` and a registry has no notion of a
+candidate version.
 
 ## Promoting to general availability
 
@@ -78,6 +78,7 @@ Once the candidate is verified, run the **Promote release** workflow.
 | `version` | The released version, for example `9.18`. |
 | `location` | The candidate being promoted, for example `2026-09-21-1`. |
 | `confirm` | The version again. |
+| `container-tags` | Space separated tags for the container, for example `9 9.18 9.18.0 latest`. |
 | `scope` | `everything` for a real release. |
 
 The version and the location are separate on purpose: `2026-09-21-1` is a build
@@ -102,14 +103,15 @@ Afterwards, verify that the files appear under
 This can take up to an hour, since the download server syncs to the mirror
 network on a schedule.
 
-Then, from Jenkins:
+The same run also publishes to the registries, in a separate job that touches
+none of the download infrastructure. Afterwards, check:
 
-- Promote the container, with the tags for this release, for example
-  `9 9.18 9.18.0 latest`, and verify them on
-  [Docker Hub](https://hub.docker.com/r/dpage/pgadmin4/tags/).
-- Publish the Helm chart.
-- Run the PyPI publish job, and check the release appears at
-  [pypi.org/project/pgadmin4](https://pypi.org/project/pgadmin4/).
+- The container tags on
+  [Docker Hub](https://hub.docker.com/r/dpage/pgadmin4/tags/) and under
+  [pgadmin-org packages](https://github.com/orgs/pgadmin-org/packages). Docker
+  Hub remains canonical; GHCR is published alongside it.
+- The chart at `oci://ghcr.io/pgadmin-org/pgadmin4-helm`.
+- The release at [pypi.org/project/pgadmin4](https://pypi.org/project/pgadmin4/).
 
 ## Updating the website
 
