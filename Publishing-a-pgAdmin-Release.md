@@ -133,7 +133,8 @@ Update the version pgAdmin itself checks for upgrade notifications:
 
 Add the announcement:
 
-1. Run the `purge-website-cache` Jenkins job.
+1. Run the **Purge website cache** workflow, so the edits below are not hidden
+   behind the cache.
 2. From the admin menu, open **News Articles** under **News**.
 3. Add an article, using a previous one as a model.
 4. Untick **Display** on articles no longer needed. We normally show the latest
