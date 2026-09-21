@@ -4,8 +4,9 @@ The packaging and publishing run on GitHub Actions, so anyone with write access
 to the repository can build and publish a release; there is no longer any
 requirement to be on a particular network.
 
-Two parts are **not** yet on Actions and still run from Jenkins: the container
-images and the Helm chart. Those steps are called out below where they occur.
+Three parts are **not** yet on Actions and still run from Jenkins: the container
+images, the Helm chart, and the upload to PyPI. Those steps are called out below
+where they occur.
 
 ## Preparing for the release
 
@@ -64,6 +65,10 @@ Still on Jenkins. Run the container and Helm QA jobs for the same build, and
 verify the image at `dpage/pgadmin4:<location>` on
 [Docker Hub](https://hub.docker.com/r/dpage/pgadmin4/tags/).
 
+The wheel is built and published to the candidate by the Actions workflow, and
+the acceptance test installs it, but the upload to PyPI is a separate Jenkins
+job run after promotion.
+
 ## Promoting to general availability
 
 Once the candidate is verified, run the **Promote release** workflow.
@@ -97,8 +102,14 @@ Afterwards, verify that the files appear under
 This can take up to an hour, since the download server syncs to the mirror
 network on a schedule.
 
-Then promote the container from Jenkins, with the tags for this release, for
-example `9 9.18 9.18.0 latest`, and verify them on Docker Hub.
+Then, from Jenkins:
+
+- Promote the container, with the tags for this release, for example
+  `9 9.18 9.18.0 latest`, and verify them on
+  [Docker Hub](https://hub.docker.com/r/dpage/pgadmin4/tags/).
+- Publish the Helm chart.
+- Run the PyPI publish job, and check the release appears at
+  [pypi.org/project/pgadmin4](https://pypi.org/project/pgadmin4/).
 
 ## Updating the website
 
