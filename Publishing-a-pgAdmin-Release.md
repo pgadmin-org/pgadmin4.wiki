@@ -89,11 +89,18 @@ same reason.
 `scope` decides how far it goes, in increasing order of permanence:
 
 - `release-directory` writes only `v<VERSION>`, which can simply be deleted
-  afterwards. This is the default, and the only setting that can be rehearsed.
+  afterwards. This is the default.
 - `files` also copies packages into the production repositories and re-signs
   every index clients read.
 - `everything` also updates the website database and copies to the S3 archive.
   Neither can be undone: the archive sync carries no `--delete`.
+
+There is also `registries`, which is not part of that progression: it skips the
+download server entirely and runs only the container re-tag and the chart push,
+so those can be exercised against a candidate tag without a release. It does not
+upload to PyPI, there being no published wheel to upload. Between it and
+`release-directory`, both halves of a promotion can be rehearsed without
+touching anything that cannot be deleted afterwards.
 
 Publishing is single-shot. A version that already exists is refused, so a
 correction means a new version rather than a repair.
@@ -112,6 +119,11 @@ none of the download infrastructure. Afterwards, check:
   Hub remains canonical; GHCR is published alongside it.
 - The chart at `oci://ghcr.io/pgadmin-org/pgadmin4-helm`.
 - The release at [pypi.org/project/pgadmin4](https://pypi.org/project/pgadmin4/).
+
+A package GHCR has not seen before is created private, so the push succeeds and
+an anonymous pull gets a 401. That only bites the first time a given package
+name is published: set the visibility to public under **Package settings**, and
+check that **Manage Actions access** links the package to the repository.
 
 ## Updating the website
 
