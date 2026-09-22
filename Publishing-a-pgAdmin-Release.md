@@ -120,10 +120,11 @@ none of the download infrastructure. Afterwards, check:
 - The chart at `oci://ghcr.io/pgadmin-org/pgadmin4-helm`.
 - The release at [pypi.org/project/pgadmin4](https://pypi.org/project/pgadmin4/).
 
-A package GHCR has not seen before is created private, so the push succeeds and
-an anonymous pull gets a 401. That only bites the first time a given package
-name is published: set the visibility to public under **Package settings**, and
-check that **Manage Actions access** links the package to the repository.
+The organisation is configured so that a package GHCR has not seen before is
+created public, but it is worth an anonymous pull the first time a new package
+name is published: if that setting is ever changed back, the push still succeeds
+and the pull returns 401. The fix is **Package settings**, where the visibility
+and the **Manage Actions access** link to the repository both live.
 
 ## Updating the website
 
