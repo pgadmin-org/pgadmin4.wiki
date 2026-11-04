@@ -126,6 +126,31 @@ name is published: if that setting is ever changed back, the push still succeeds
 and the pull returns 401. The fix is **Package settings**, where the visibility
 and the **Manage Actions access** link to the repository both live.
 
+## Tagging
+
+Tag the release in git as soon as the promotion has succeeded, before moving on
+to the website. **Tag the commit the candidate was built from**, which is
+usually not the tip of `master`: the tree may have moved on since the
+candidate, and the promotion may itself run from a later commit. The commit is
+the head SHA of the successful **Release candidate** run for the location that
+was promoted, shown on the run's summary page, or:
+
+```sh
+gh run list -R pgadmin-org/pgadmin4 -w release-candidate.yml \
+    --json headSha,createdAt,conclusion
+```
+
+Then tag it and push only that tag:
+
+```sh
+git tag -a REL-9_18 <commit hash> -m "Tag v9.18"
+git push upstream REL-9_18
+```
+
+Check it appears under
+[tags](https://github.com/pgadmin-org/pgadmin4/tags); people do notice when it
+is missing.
+
 ## Updating the website
 
 Activate the downloads:
@@ -163,16 +188,6 @@ Send the announcement separately to `pgadmin-support@postgresql.org` and
 `pgadmin-hackers@postgresql.org`. Announcements are usually close to the website
 article, but should also explain briefly what pgAdmin is, for readers who do not
 know. Previous announcements are a good model.
-
-## Tagging
-
-Tag the release in git. **Tag the commit the release was actually built from**,
-which may not be the tip: the tree may have moved on since the candidate.
-
-```sh
-git tag -a REL-9_18 <commit hash> -m "Tag v9.18"
-git push --tags
-```
 
 ## Closing the milestone
 
